@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOLIS Oecusse Resort · OA 管理原型</title>
+<style>
+  :root{
+    --bg:#0d1012; --panel:#161b1e; --panel2:#1d2327; --line:#2a3136;
+    --gold:#c9a86a; --gold-soft:#e6d3a8; --text:#ece7dd; --muted:#9aa3a7;
+    --green:#7fb98a; --red:#c97b6f; --blue:#7fa8c9; --amber:#d8b27a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;
+    font-size:14px; line-height:1.6;
+  }
+  .serif{font-family:"Noto Serif SC",Georgia,serif}
+  .app{display:flex; min-height:100vh}
+
+  /* ===== 侧边栏 ===== */
+  aside{
+    width:248px; flex-shrink:0; background:#111517; border-right:1px solid var(--line);
+    display:flex; flex-direction:column; position:sticky; top:0; height:100vh;
+  }
+  .brand{padding:26px 22px 20px; border-bottom:1px solid var(--line)}
+  .brand .mark{font-family:"Noto Serif SC",Georgia,serif; font-size:22px; letter-spacing:.22em; color:var(--gold-soft)}
+  .brand .sub{font-size:11px; color:var(--muted); letter-spacing:.14em; margin-top:4px}
+  nav{padding:14px 12px; display:flex; flex-direction:column; gap:4px}
+  .nav-item{
+    display:flex; align-items:center; gap:12px; padding:11px 12px; border-radius:10px;
+    color:var(--muted); cursor:pointer; border:1px solid transparent; background:transparent; width:100%; text-align:left;
+  }
+  .nav-item svg{width:18px; height:18px; flex-shrink:0}
+  .nav-item .t{display:flex; flex-direction:column}
+  .nav-item .cn{font-size:14px; color:var(--text)}
+  .nav-item .en{font-size:10px; letter-spacing:.12em; text-transform:uppercase}
+  .nav-item:hover{background:var(--panel2)}
+  .nav-item.active{background:var(--panel2); border-color:var(--line)}
+  .nav-item.active .cn{color:var(--gold-soft)}
+  .side-foot{margin-top:auto; padding:16px 22px; font-size:11px; color:var(--muted); border-top:1px solid var(--line)}
+
+  /* ===== 主区 ===== */
+  main{flex:1; min-width:0; display:flex; flex-direction:column}
+  header{
+    position:sticky; top:0; z-index:20; background:rgba(13,16,18,.92); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line); padding:16px 28px; display:flex; align-items:center; justify-content:space-between;
+  }
+  header .h-title{font-size:17px}
+  header .h-title .en{font-size:11px; color:var(--muted); letter-spacing:.16em; text-transform:uppercase; margin-left:10px}
+  header .h-right{display:flex; align-items:center; gap:12px; font-size:12px; color:var(--muted)}
+  .badge{border:1px solid var(--gold); color:var(--gold-soft); border-radius:999px; padding:3px 12px; font-size:11px; letter-spacing:.08em}
+  .content{padding:28px; max-width:1280px; width:100%; margin:0 auto}
+
+  /* ===== 通用组件 ===== */
+  .grid{display:grid; gap:16px}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:20px}
+  .card h3{font-size:13px; color:var(--muted); font-weight:500; letter-spacing:.06em; margin-bottom:14px}
+  .kpi .num{font-family:"Noto Serif SC",Georgia,serif; font-size:28px; color:var(--gold-soft)}
+  .kpi .label{font-size:12px; color:var(--muted); margin-top:6px}
+  .kpi .delta{font-size:11px; margin-top:4px}
+  .up{color:var(--green)} .down{color:var(--red)}
+
+  table{width:100%; border-collapse:collapse}
+  th{font-size:11px; color:var(--muted); letter-spacing:.1em; text-transform:uppercase; font-weight:500; text-align:left; padding:10px 12px; border-bottom:1px solid var(--line)}
+  td{padding:13px 12px; border-bottom:1px solid var(--line); vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  .tag{display:inline-flex; align-items:center; border-radius:999px; padding:3px 11px; font-size:11px; letter-spacing:.04em}
+  .t-occupied{background:rgba(127,168,201,.15); color:var(--blue)}
+  .t-available{background:rgba(127,185,138,.15); color:var(--green)}
+  .t-cleaning{background:rgba(216,178,122,.15); color:var(--amber)}
+  .t-maintenance{background:rgba(201,123,111,.15); color:var(--red)}
+  .t-pending{background:rgba(216,178,122,.15); color:var(--amber)}
+  .t-approved{background:rgba(127,185,138,.15); color:var(--green)}
+  .t-rejected{background:rgba(201,123,111,.15); color:var(--red)}
+  .t-high{background:rgba(201,123,111,.15); color:var(--red)}
+  .t-mid{background:rgba(216,178,122,.15); color:var(--amber)}
+  .t-low{background:rgba(127,168,201,.15); color:var(--blue)}
+
+  .btn{border:1px solid var(--line); background:var(--panel2); color:var(--text); border-radius:9px; padding:7px 14px; font-size:12px; cursor:pointer}
+  .btn.gold{border-color:var(--gold); color:var(--gold-soft)}
+  .btn:hover{border-color:var(--gold)}
+  .chip{border:1px solid var(--line); background:transparent; color:var(--muted); border-radius:999px; padding:6px 14px; font-size:12px; cursor:pointer}
+  .chip.active{border-color:var(--gold); color:var(--gold-soft)}
+  .filters{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px}
+
+  .bar-row{display:grid; grid-template-columns:150px 1fr 60px; gap:12px; align-items:center; margin:14px 0}
+  .bar-row .name{font-size:12px; color:var(--muted)}
+  .bar-track{height:8px; background:var(--panel2); border-radius:99px; overflow:hidden}
+  .bar-fill{height:100%; background:linear-gradient(90deg,var(--gold),var(--gold-soft)); border-radius:99px}
+  .bar-row .val{font-size:12px; text-align:right}
+
+  .appr{display:flex; flex-direction:column; gap:14px}
+  .appr-item{background:var(--panel2); border:1px solid var(--line); border-radius:14px; padding:16px 18px}
+  .appr-top{display:flex; justify-content:space-between; align-items:flex-start; gap:12px}
+  .appr-title{font-size:14px}
+  .appr-meta{font-size:12px; color:var(--muted); margin-top:4px}
+  .appr-amount{font-family:"Noto Serif SC",Georgia,serif; font-size:18px; color:var(--gold-soft); white-space:nowrap}
+  .appr-actions{display:flex; gap:8px; margin-top:12px}
+
+  .task{display:flex; align-items:center; gap:14px; padding:13px 0; border-bottom:1px solid var(--line)}
+  .task:last-child{border-bottom:none}
+  .task input{width:16px; height:16px; accent-color:var(--gold)}
+  .task.done .task-main{opacity:.45; text-decoration:line-through}
+  .task-main{flex:1}
+  .task-main .t{font-size:14px}
+  .task-main .m{font-size:11px; color:var(--muted); margin-top:2px}
+
+  .two-col{grid-template-columns:1.2fr .8fr}
+  .view-head{margin-bottom:22px}
+  .view-head h2{font-size:22px; font-family:"Noto Serif SC",Georgia,serif}
+  .view-head p{color:var(--muted); font-size:12px; margin-top:4px}
+  .muted{color:var(--muted)}
+  .right{text-align:right}
+  .footnote{margin-top:26px; font-size:11px; color:var(--muted); text-align:center; letter-spacing:.04em}
+
+  @media (max-width:1080px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .two-col{grid-template-columns:1fr}
+    aside{width:72px}
+    .brand .sub,.nav-item .t,.side-foot{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ===== 侧边栏 ===== -->
+  <aside>
+    <div class="brand">
+      <div class="mark serif">SOLIS</div>
+      <div class="sub">OECUSSE · TIMOR-LESTE</div>
+    </div>
+    <nav id="nav"></nav>
+    <div class="side-foot">OA Prototype · v01</div>
+  </aside>
+
+  <!-- ===== 主区 ===== -->
+  <main>
+    <header>
+      <div class="h-title"><span id="hCn">驾驶舱</span><span class="en" id="hEn">Dashboard</span></div>
+      <div class="h-right">
+        <span class="badge">原型演示 · Sample Data</span>
+        <span id="today"></span>
+      </div>
+    </header>
+    <div class="content" id="view"></div>
+  </main>
+</div>
+
+<script>
+/* ================= 示例数据（原型内置，不持久化） ================= */
+const NAV = [
+  {id:'dashboard', cn:'驾驶舱', en:'Dashboard'},
+  {id:'rooms',     cn:'房态管理', en:'Rooms'},
+  {id:'staff',     cn:'员工排班', en:'Staff & Roster'},
+  {id:'approvals', cn:'审批中心', en:'Approvals'},
+  {id:'finance',  cn:'财务台账', en:'Finance Ledger'},
+  {id:'tasks',     cn:'待办事项', en:'Tasks'},
+  {id:'contacts',  cn:'团队通讯录', en:'Contacts'},
+];
+
+const ROOMS = [
+  {no:'GT-01', type:'花园双床 Garden Twin', status:'occupied',  guest:'Mr. & Mrs. Lee', note:'海景侧院'},
+  {no:'GT-02', type:'花园双床 Garden Twin', status:'available', guest:'—', note:''},
+  {no:'GT-03', type:'花园双床 Garden Twin', status:'cleaning',  guest:'—', note:'退房清洁中'},
+  {no:'GT-05', type:'花园双床 Garden Twin', status:'occupied',  guest:'Chen Party (4)', note:''},
+  {no:'SV-01', type:'海景大床 Sea View Double', status:'occupied', guest:'Maria Santos', note:''},
+  {no:'SV-02', type:'海景大床 Sea View Double', status:'available', guest:'—', note:''},
+  {no:'SV-04', type:'海景大床 Sea View Double', status:'occupied', guest:'K. Tanaka', note:''},
+  {no:'SV-06', type:'海景大床 Sea View Double', status:'maintenance', guest:'—', note:'空调检修'},
+  {no:'SV-08', type:'海景大床 Sea View Double', status:'cleaning',  guest:'—', note:''},
+  {no:'PS-01', type:'泳池套房 Pool Suite', status:'occupied', guest:'Honeymoon Suite', note:'含私人泳池'},
+  {no:'PS-02', type:'泳池套房 Pool Suite', status:'available', guest:'—', note:''},
+  {no:'PS-03', type:'泳池套房 Pool Suite', status:'occupied', guest:'Wang Family', note:''},
+  {no:'RV-01', type:'房车营位 Glamping Unit', status:'available', guest:'—', note:''},
+  {no:'RV-02', type:'房车营位 Glamping Unit', status:'occupied', guest:'Bike Tour Group', note:''},
+  {no:'RV-04', type:'房车营位 Glamping Unit', status:'cleaning',  guest:'—', note:'布草更换'},
+  {no:'RV-05', type:'房车营位 Glamping Unit', status:'occupied', guest:'D. Mendes', note:''},
+];
+
+const ROOM_STATUS = {
+  occupied:    {label:'已住 Occupied',   cls:'t-occupied'},
+  available:   {label:'空闲 Available', cls:'t-available'},
+  cleaning:    {label:'清洁中 Cleaning', cls:'t-cleaning'},
+  maintenance: {label:'维修 Maintenance',cls:'t-maintenance'},
+};
+
+const STAFF = [
+  {name:'左帅 Zuo Shuai',   role:'运营总监 Operations Director', shift:'常白 Day',     contact:'+670 7xx 0001', status:'在岗 On Duty'},
+  {name:'韩晓东 Han Xiaodong', role:'行政采购 Admin & Procurement', shift:'白班 Day', contact:'+670 7xx 0002', status:'在岗 On Duty'},
+  {name:'何志文 He Zhiwen', role:'前台主管 Front Office Supervisor', shift:'轮班 Rotating', contact:'+670 7xx 0003', status:'休息 Off'},
+  {name:'Maria S.',         role:'客房主管 Housekeeping Supervisor', shift:'白班 Day', contact:'+670 7xx 0004', status:'在岗 On Duty'},
+  {name:'Carlos T.',        role:'餐饮主管 F&B Supervisor',   shift:'晚班 Evening', contact:'+670 7xx 0005', status:'在岗 On Duty'},
+  {name:'Ana R.',           role:'前台接待 Front Desk Agent', shift:'轮班 Rotating', contact:'+670 7xx 0006', status:'在岗 On Duty'},
+  {name:'Tiago X.',         role:'工程维护 Maintenance Technician', shift:'白班 Day', contact:'+670 7xx 0007', status:'外勤 Out'},
+  {name:'Beatriz L.',       role:'管家 Guest Experience',    shift:'晚班 Evening', contact:'+670 7xx 0008', status:'在岗 On Duty'},
+];
+
+const STATE = {
+  approvals: [
+    {id:'AP-01', type:'采购 Purchase', title:'定制 LOGO 备品订金', reason:'客房备品与品牌物料首批订金', applicant:'韩晓东', amount:4878.00, status:'pending'},
+    {id:'AP-02', type:'采购 Purchase', title:'二手办公电脑采购', reason:'办公室前台与财务用机', applicant:'韩晓东', amount:2993.00, status:'approved'},
+    {id:'AP-03', type:'预支 Advance', title:'预支工资 Salary Advance', reason:'员工个人预支', applicant:'何志文', amount:300.00, status:'pending'},
+    {id:'AP-04', type:'报销 Reimbursement', title:'团建餐费 Team Dinner', reason:'筹备团队聚餐', applicant:'韩晓东', amount:169.26, status:'approved'},
+    {id:'AP-05', type:'备用金 Petty Cash', title:'备用金申请 Petty Cash Advance', reason:'日常零星支出周转', applicant:'韩晓东', amount:800.00, status:'pending'},
+    {id:'AP-06', type:'报销 Reimbursement', title:'香港流量卡 HK Data SIM', reason:'国内采购人员通讯费用', applicant:'韩晓东', amount:48.90, status:'rejected'},
+  ],
+  tasks: [
+    {id:'T-01', title:'确认一期 50 间客房软装清单', en:'Confirm furnishing list for 50 rooms', assignee:'韩晓东', due:'12.16', priority:'high', done:false},
+    {id:'T-02', title:'对接游艇租赁供应商', en:'Contact yacht charter supplier', assignee:'左帅', due:'12.18', priority:'mid', done:false},
+    {id:'T-03', title:'核对 12 月采购凭证与台账', en:'Verify December purchase vouchers', assignee:'韩晓东', due:'12.15', priority:'high', done:false},
+    {id:'T-04', title:'篝火晚会流程彩排', en:'Bonfire event rehearsal', assignee:'运营组 Team', due:'12.20', priority:'mid', done:false},
+    {id:'T-05', title:'更新下月员工排班表', en:'Update next-month staff roster', assignee:'Maria S.', due:'12.17', priority:'low', done:true},
+    {id:'T-06', title:'宣传片成片归档存档', en:'Archive promo film master', assignee:'左帅', due:'12.14', priority:'low', done:true},
+  ],
+};
+
+const LEDGER = [
+  {date:'12.04', desc:'韩晓东备用金', en:'Petty cash advance — Han',   category:'备用金',   outflow:644.32},
+  {date:'12.06', desc:'团建餐费',     en:'Team dinner',                  category:'餐饮',     outflow:169.26},
+  {date:'12.08', desc:'备用金支出',   en:'Petty cash expenditure',       category:'备用金',   outflow:381.09},
+  {date:'12.09', desc:'二手办公电脑采购', en:'Used office computer',       category:'采购',     outflow:2993.00},
+  {date:'12.10', desc:'定制 LOGO 备品订金', en:'Custom LOGO deposit',      category:'采购',     outflow:4878.00},
+  {date:'12.10', desc:'香港流量卡',   en:'HK data SIM',                  category:'通讯',     outflow:48.90},
+  {date:'12.12', desc:'何志文预支工资', en:'Salary advance — He',        category:'预支',     outflow:300.00},
+  {date:'12.12', desc:'韩晓东备用金', en:'Petty cash advance — Han',    category:'备用金',   outflow:800.00},
+];
+
+const APPR_STATUS = {
+  pending:  {label:'待审批 Pending',  cls:'t-pending'},
+  approved: {label:'已批准 Approved', cls:'t-approved'},
+  rejected: {label:'已驳回 Rejected', cls:'t-rejected'},
+};
+const PRIORITY = {high:{label:'高 High',cls:'t-high'}, mid:{label:'中 Mid',cls:'t-mid'}, low:{label:'低 Low',cls:'t-low'}};
+
+/* ================= 工具 ================= */
+const $ = s => document.querySelector(s);
+const fmt = n => n.toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2});
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ================= 路由 ================= */
+function route(){
+  const h = (location.hash || '#/dashboard').replace('#/','');
+  const id = NAV.find(n => n.id === h) ? h : 'dashboard';
+  const item = NAV.find(n => n.id === id);
+  $('#hCn').textContent = item.cn;
+  $('#hEn').textContent = item.en;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.id === id));
+  render(id);
+}
+
+function render(id){
+  const v = $('#view');
+  if(id==='dashboard') v.innerHTML = viewDashboard();
+  else if(id==='rooms') v.innerHTML = viewRooms();
+  else if(id==='staff') v.innerHTML = viewStaff();
+  else if(id==='approvals') v.innerHTML = viewApprovals();
+  else if(id==='finance') v.innerHTML = viewFinance();
+  else if(id==='tasks') v.innerHTML = viewTasks();
+  else if(id==='contacts') v.innerHTML = viewContacts();
+  bind(id);
+}
+
+/* ================= 视图 ================= */
+function viewDashboard(){
+  const pending = STATE.approvals.filter(a=>a.status==='pending').length;
+  const openTasks = STATE.tasks.filter(t=>!t.done).length;
+  const recentAppr = STATE.approvals.slice(0,4);
+  const openT = STATE.tasks.filter(t=>!t.done).slice(0,4);
+  const occ = [
+    {name:'花园双床 Garden Twin', v:12, total:16},
+    {name:'海景大床 Sea View',    v:11, total:18},
+    {name:'泳池套房 Pool Suite',  v:6,  total:8},
+    {name:'房车营位 Glamping',     v:5,  total:8},
+  ];
+  return `
+    <div class="view-head"><h2>运营驾驶舱</h2><p>Operations Overview · 示例数据，仅作原型演示</p></div>
+    <div class="grid kpis">
+      <div class="card kpi"><div class="num">68%</div><div class="label">入住率 Occupancy（34 / 50 间）</div><div class="delta up">▲ 较上周 +6%</div></div>
+      <div class="card kpi"><div class="num">$4,280</div><div class="label">今日营收 Today's Revenue（USD）</div><div class="delta up">▲ 周末高峰</div></div>
+      <div class="card kpi"><div class="num">${pending}</div><div class="label">待审批 Pending Approvals</div><div class="delta muted">需今日处理</div></div>
+      <div class="card kpi"><div class="num">${openTasks}</div><div class="label">未完成待办 Open Tasks</div><div class="delta muted">全团队</div></div>
+    </div>
+    <div class="grid two-col" style="margin-top:16px">
+      <div class="card">
+        <h3>分房型入住 Occupancy by Type</h3>
+        ${occ.map(r=>`
+          <div class="bar-row">
+            <span class="name">${esc(r.name)}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.round(r.v/r.total*100)}%"></div></div>
+            <span class="val">${r.v}/${r.total}</span>
+          </div>`).join('')}
+      </div>
+      <div class="card">
+        <h3>最新待审批 Recent Approvals</h3>
+        ${recentAppr.map(a=>`
+          <div class="task">
+            <span class="tag ${APPR_STATUS[a.status].cls}">${APPR_STATUS[a.status].label}</span>
+            <div class="task-main"><div class="t">${esc(a.title)}</div><div class="m">${esc(a.applicant)} · ${fmt(a.amount)} USDT</div></div>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>优先待办 Priority Tasks</h3>
+      ${openT.map(t=>`
+        <div class="task">
+          <span class="tag ${PRIORITY[t.priority].cls}">${PRIORITY[t.priority].label}</span>
+          <div class="task-main"><div class="t">${esc(t.title)}</div><div class="m">${esc(t.assignee)} · 截止 ${esc(t.due)}</div></div>
+        </div>`).join('')}
+    </div>`;
+}
+
+let roomFilter = 'all';
+function viewRooms(){
+  const rows = ROOMS.filter(r=> roomFilter==='all' || r.status===roomFilter);
+  const chips = [['all','全部 All'],['occupied','已住'],['available','空闲'],['cleaning','清洁中'],['maintenance','维修']];
+  return `
+    <div class="view-head"><h2>房态管理</h2><p>Room Status · 一期共 50 间，下表为代表性房号示例</p></div>
+    <div class="filters">
+      ${chips.map(([k,l])=>`<button class="chip ${roomFilter===k?'active':''}" data-filter="${k}">${l}</button>`).join('')}
+    </div>
+    <div class="card">
+      <table>
+        <thead><tr><th>房号 Room</th><th>房型 Type</th><th>状态 Status</th><th>在住客人 Guest</th><th>备注 Note</th></tr></thead>
+        <tbody>
+          ${rows.map(r=>`
+            <tr>
+              <td class="serif">${r.no}</td>
+              <td>${esc(r.type)}</td>
+              <td><span class="tag ${ROOM_STATUS[r.status].cls}">${ROOM_STATUS[r.status].label}</span></td>
+              <td>${esc(r.guest)}</td>
+              <td class="muted">${esc(r.note)}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function viewStaff(){
+  return `
+    <div class="view-head"><h2>员工排班</h2><p>Staff &amp; Roster · 筹备团队 8 人</p></div>
+    <div class="card">
+      <table>
+        <thead><tr><th>姓名 Name</th><th>职位 Role</th><th>班次 Shift</th><th>联系方式 Contact</th><th>状态 Status</th></tr></thead>
+        <tbody>
+          ${STAFF.map(s=>`
+            <tr>
+              <td class="serif">${esc(s.name)}</td>
+              <td>${esc(s.role)}</td>
+              <td>${esc(s.shift)}</td>
+              <td class="muted">${esc(s.contact)}</td>
+              <td><span class="tag ${s.status==='在岗 On Duty'?'t-available':'t-pending'}">${esc(s.status)}</span></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function viewApprovals(){
+  return `
+    <div class="view-head"><h2>审批中心</h2><p>Approval Center · 批准 / 驳回仅更新本页演示状态，不产生真实流程</p></div>
+    <div class="appr">
+      ${STATE.approvals.map(a=>`
+        <div class="appr-item">
+          <div class="appr-top">
+            <div>
+              <div class="appr-title">${esc(a.title)} <span class="muted">· ${esc(a.type)}</span></div>
+              <div class="appr-meta">申请人 ${esc(a.applicant)} · ${esc(a.reason)}</div>
+            </div>
+            <div class="appr-amount">${fmt(a.amount)} <span style="font-size:11px;color:var(--muted)">USDT</span></div>
+          </div>
+          <div class="appr-actions">
+            <span class="tag ${APPR_STATUS[a.status].cls}">${APPR_STATUS[a.status].label}</span>
+            ${a.status==='pending'?`
+              <button class="btn gold" data-approve="${a.id}">批准 Approve</button>
+              <button class="btn" data-reject="${a.id}">驳回 Reject</button>`:''}
+          </div>
+        </div>`).join('')}
+    </div>`;
+}
+
+function viewFinance(){
+  const total = LEDGER.reduce((s,x)=>s+x.outflow,0);
+  const avg = total/LEDGER.length;
+  const max = Math.max(...LEDGER.map(x=>x.outflow));
+  return `
+    <div class="view-head"><h2>财务台账</h2><p>Finance Ledger · USDT 记账示例，合计由页面自动计算</p></div>
+    <div class="grid kpis">
+      <div class="card kpi"><div class="num">${fmt(total)}</div><div class="label">支出合计 Total Outflow (USDT)</div></div>
+      <div class="card kpi"><div class="num">${LEDGER.length}</div><div class="label">记录笔数 Entries</div></div>
+      <div class="card kpi"><div class="num">${fmt(avg)}</div><div class="label">单笔平均 Average</div></div>
+      <div class="card kpi"><div class="num">${fmt(max)}</div><div class="label">最大单笔 Max Single</div></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <table>
+        <thead><tr><th>日期 Date</th><th>摘要 Description</th><th>分类 Category</th><th class="right">支出 Outflow (USDT)</th></tr></thead>
+        <tbody>
+          ${LEDGER.map(l=>`
+            <tr>
+              <td class="serif">${l.date}</td>
+              <td><div>${esc(l.desc)}</div><div class="muted" style="font-size:11px">${esc(l.en)}</div></td>
+              <td><span class="tag t-cleaning">${esc(l.category)}</span></td>
+              <td class="right serif">${fmt(l.outflow)}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function viewTasks(){
+  return `
+    <div class="view-head"><h2>待办事项</h2><p>Tasks · 勾选仅更新本页演示状态</p></div>
+    <div class="card">
+      ${STATE.tasks.map(t=>`
+        <div class="task ${t.done?'done':''}">
+          <input type="checkbox" data-task="${t.id}" ${t.done?'checked':''}>
+          <div class="task-main">
+            <div class="t">${esc(t.title)}</div>
+            <div class="m">${esc(t.en)} · ${esc(t.assignee)} · 截止 ${esc(t.due)}</div>
+          </div>
+          <span class="tag ${PRIORITY[t.priority].cls}">${PRIORITY[t.priority].label}</span>
+        </div>`).join('')}
+    </div>`;
+}
+
+function viewContacts(){
+  return `
+    <div class="view-head"><h2>团队通讯录</h2><p>Team Directory · 联系方式为示例占位</p></div>
+    <div class="card">
+      <table>
+        <thead><tr><th>姓名 Name</th><th>职位 Role</th><th>班次 Shift</th><th>联系方式 Contact</th></tr></thead>
+        <tbody>
+          ${STAFF.map(s=>`
+            <tr>
+              <td class="serif">${esc(s.name)}</td>
+              <td>${esc(s.role)}</td>
+              <td>${esc(s.shift)}</td>
+              <td class="muted">${esc(s.contact)}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+/* ================= 事件绑定 ================= */
+function bind(id){
+  // 房态筛选
+  document.querySelectorAll('[data-filter]').forEach(btn=>{
+    btn.onclick = ()=>{ roomFilter = btn.dataset.filter; render('rooms'); };
+  });
+  // 审批操作
+  document.querySelectorAll('[data-approve]').forEach(b=>b.onclick=()=>{
+    const a = STATE.approvals.find(x=>x.id===b.dataset.approve);
+    if(a){ a.status='approved'; render('approvals'); }
+  });
+  document.querySelectorAll('[data-reject]').forEach(b=>b.onclick=()=>{
+    const a = STATE.approvals.find(x=>x.id===b.dataset.reject);
+    if(a){ a.status='rejected'; render('approvals'); }
+  });
+  // 待办勾选
+  document.querySelectorAll('[data-task]').forEach(cb=>cb.onchange=()=>{
+    const t = STATE.tasks.find(x=>x.id===cb.dataset.task);
+    if(t){ t.done = cb.checked; render('tasks'); }
+  });
+}
+
+/* ================= 初始化 ================= */
+function initNav(){
+  $('#nav').innerHTML = NAV.map(n=>`
+    <button class="nav-item" data-id="${n.id}" onclick="location.hash='#/${n.id}'">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/></svg>
+      <span class="t"><span class="cn">${n.cn}</span><span class="en">${n.en}</span></span>
+    </button>`).join('');
+}
+function initDate(){
+  const d = new Date();
+  $('#today').textContent = `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+}
+initNav(); initDate();
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
